@@ -58,6 +58,18 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .seg button{min-height:44px;min-width:54px;border-radius:9px;font-weight:800}
 .seg button[aria-pressed=true]{background:var(--luz)}
 .aviso{background:var(--papel);border-radius:14px;padding:14px 16px;margin-top:14px;text-align:left}
+/* capa */
+#capa{max-width:520px;margin:0 auto;text-align:center}
+#arte{display:block;margin:0 auto;height:clamp(210px,calc(100dvh - 500px),400px);width:auto;max-width:100%}
+#capa h1{font-family:Limelight;font-weight:400;font-size:clamp(36px,11vw,56px);line-height:1;color:var(--taupe2);margin:10px 0 6px}
+#capa .sub{font-size:17px;margin-bottom:14px}
+.avisos{list-style:none;background:var(--papel);border-radius:16px;padding:4px 16px;margin-top:14px;text-align:left}
+.avisos li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:12px 0;font-size:15px;line-height:1.35}
+.avisos li+li{border-top:1px solid #e6d8c5}
+.avisos svg{width:28px;height:28px;fill:none;stroke:var(--taupe);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.avisos b{display:block;font-weight:800;font-size:16px}
+#copia{display:block;min-height:40px}
+a.bt{display:grid;place-items:center;text-decoration:none}
 /* montagem */
 #montar{max-width:900px;margin:0 auto}
 .abas{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--papel);border-radius:14px;padding:4px;margin-bottom:12px}
@@ -97,7 +109,19 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 <header class="topo"><b>Cabine de fotos</b><button class="som" id="som" aria-pressed="true">Som ligado</button></header>
 
 <main>
-<section id="tirar">
+<section id="capa">
+  <canvas id="arte" width="900" height="760" role="img" aria-label="Duas tirinhas de fotos com carinhas de festa"></canvas>
+  <h1 id="tit"></h1>
+  <p class="sub">Junte todo mundo, faça 4 poses e leve a tirinha.</p>
+  <a class="bt larg" id="chrome" hidden>Abrir no Chrome</a>
+  <button class="bt larg" id="entrar">Entrar na cabine</button>
+  <ul class="avisos">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M9.500 12.500v-1.500a2.500 2.500 0 0 1 5 0v1.500M9 12.500h6v4H9z"/></svg><span><b>As fotos ficam só no seu celular</b>Nada é enviado para a internet. Salve antes de fechar a página, porque elas somem.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.500"/><path d="M2 9h20M5.500 6.500h.01M8.500 6.500h.01"/></svg><span><b>Abra no Chrome ou no Safari</b>Dentro do Instagram ou do WhatsApp a câmera pode não abrir. Toque no menu (⋮ ou ⋯) e escolha abrir no navegador. <button class="link" id="copia">Copiar o link</button></span></li>
+  </ul>
+</section>
+
+<section id="tirar" hidden>
   <div class="cabine" id="cabine">
     <div class="letreiro" id="letreiro" aria-live="assertive"><span id="letra"></span></div>
     <div class="janela">
@@ -108,8 +132,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
     <div class="minis" id="minis"><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="acoes" id="a0">
-    <button class="bt larg" id="abrir">Entrar na cabine</button>
-    <p class="nota">São 4 fotos seguidas. Elas ficam só no seu aparelho: nada é enviado nem guardado.</p>
+    <button class="bt larg" id="abrir">Abrir a câmera</button>
     <button class="link" data-galeria>Usar fotos que já tenho</button>
   </div>
   <div class="acoes" id="a1" hidden>
@@ -203,6 +226,14 @@ function falha(e){
   mostra("erro");
 }
 $("abrir").onclick=()=>{audio();abreCam()};
+$("entrar").onclick=()=>{$("capa").hidden=true;$("tirar").hidden=false;scrollTo(0,0);audio();abreCam()};
+$("tit").textContent=TEMA.letreiro;
+$("copia").onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);aviso("Link copiado! Cole no Chrome ou no Safari.")}catch(e){prompt("Copie o link:",u)}};
+/* aberto dentro de outro aplicativo no Android: oferece o Chrome */
+if(/Android/.test(navigator.userAgent)&&/Instagram|FBAN|FBAV|WhatsApp|; wv\)/.test(navigator.userAgent)){
+  $("chrome").href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end";
+  $("chrome").hidden=false;$("entrar").className="link";$("entrar").textContent="Continuar por aqui mesmo";
+}
 $("tentar").onclick=abreCam;
 $("virar").onclick=()=>{S.lado=S.lado==="user"?"environment":"user";abreCam()};
 $("sairCam").onclick=()=>{fechaCam();$("cabine").classList.remove("aberta");if(S.refazer>=0){S.refazer=-1;irMontar(false)}else mostra("a0")};
@@ -340,6 +371,29 @@ function tirinha(c,k=1,sel=false){
 let pend=false;
 function pinta(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;tirinha($("tira").getContext("2d"),1,true)})}
 
+/* ===== arte da capa ===== */
+const TIPOS=[["#f7bd4b","#e8b893",4,0],["#4d9ac0","#a9714b",2,1],["#f0803c","#f1cfae",14,0],["#5aa777","#7a4e34",3,1],["#23415f","#d9a27a",5,1],["#f3d08a","#8a5a3c",15,0],["#68b0ca","#f1cfae",13,1,"#7a4a2a"],["#e2592f","#b57d56",2,0,"#3b2e27"]];
+function carinha([fd,pele,k,riso,longo]){
+  const c=tela(FW,FH),x=c.getContext("2d");x.fillStyle=fd;x.fillRect(0,0,FW,FH);x.translate(FW/2,FH/2+30);
+  if(longo)P(x,"M0 -118C-150 -118 -128 40 -146 128Q-70 160 0 150T146 128C128 40 150 -118 0 -118z",longo);
+  P(x,"M-150 190Q-140 100 0 100T150 190z","#fffaf2");P(x,"M-24 70h48v50q-24 20-48 0z",pele);
+  P(x,bola(-98,4,18),pele);P(x,bola(98,4,18),pele);x.fillStyle=pele;x.beginPath();x.ellipse(0,0,98,108,0,0,7);x.fill();
+  P(x,"M-100 -14C-110 -130 110 -130 100 -14 80 -60 30 -76 -20 -72-60 -70-90 -50-100 -14z",longo||"#3b2e27");
+  if(k!==2){P(x,bola(-36,-8,8),"#3b2e27");P(x,bola(36,-8,8),"#3b2e27")}
+  if(riso)P(x,"M-42 40Q0 50 42 40 34 84 0 84T-42 40z","#fffaf2");else{x.strokeStyle="#3b2e27";x.lineWidth=7;x.lineCap="round";x.beginPath();x.arc(0,34,34,.35,2.8);x.stroke()}
+  const m={2:[0,-10,1.9,0],3:[4,-122,1.9,.05],4:[22,-122,1.55,.2],5:[0,-112,1.9,-.06],14:[0,34,1.5,0],15:[0,122,1.3,0],13:[-66,-74,1.1,-.3]}[k];
+  x.translate(m[0],m[1]);x.rotate(m[3]);x.scale(m[2],m[2]);carimba(x,k);return c;
+}
+function capa(){
+  const c=$("arte").getContext("2d");c.clearRect(0,0,900,760);c.imageSmoothingQuality="high";
+  const g={...S};S.carimbos=[];S.sel=-1;
+  [[2,0,250,-.09,40],[0,4,640,.08,10]].forEach(([p,i,x,a,y])=>{
+    S.papel=p;S.fotos=TIPOS.slice(i,i+4).map(carinha);proc=[];const t=tela(600,1800);tirinha(t.getContext("2d"));
+    /* mostra a parte de baixo da tirinha: 2 fotos e a frase */
+    c.save();c.translate(x,y);c.rotate(a);c.shadowColor="#3b2e2755";c.shadowBlur=18;c.shadowOffsetY=6;c.drawImage(t,0,760,600,1040,-185,30,370,641);c.restore()});
+  Object.assign(S,g);proc=[];
+}
+
 /* ===== montagem ===== */
 function irMontar(nova){
   $("tirar").hidden=true;$("montar").hidden=false;scrollTo(0,0);if(nova){aba="Papel"}abas();
@@ -424,7 +478,7 @@ let certeza=0;
 $("novo").onclick=e=>{if(Date.now()-certeza>5000){certeza=Date.now();e.target.textContent="Já salvou? Toque de novo para começar outra";setTimeout(()=>e.target.textContent="Fazer outra tirinha",5000);return}
   certeza=0;S.fotos=[null,null,null,null];S.carimbos=[];S.sel=-1;S.efeito=0;proc=[];mini();e.target.textContent="Fazer outra tirinha";$("montar").hidden=true;$("tirar").hidden=false;$("cabine").classList.remove("aberta");letreiro(TEMA.letreiro);mostra("a0");scrollTo(0,0)};
 addEventListener("beforeunload",e=>{if(S.fotos.some(Boolean))e.preventDefault()});
-Promise.all(['400 21px "Nunito Sans"',"84px Limelight","84px Yellowtail","900 72px Poppins",'800 28px "Nunito Sans"'].map(f=>document.fonts.load(f,"Feliz ã"))).then(()=>{if(!$("montar").hidden){abas();pinta()}});
+Promise.all(['400 21px "Nunito Sans"',"84px Limelight","84px Yellowtail","900 72px Poppins",'800 28px "Nunito Sans"'].map(f=>document.fonts.load(f,"Feliz ã"))).then(()=>{capa();if(!$("montar").hidden){abas();pinta()}});
 </script>
 </body>
 </html>
