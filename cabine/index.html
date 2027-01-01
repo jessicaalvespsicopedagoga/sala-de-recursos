@@ -147,7 +147,7 @@ a.bt{display:grid;place-items:center;text-decoration:none}
   <a class="bt larg" id="chrome" hidden>Abrir no Chrome</a>
   <button class="bt larg" id="entrar">Entrar na cabine</button>
   <ul class="avisos">
-    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M9.500 12.500v-1.500a2.500 2.500 0 0 1 5 0v1.500M9 12.500h6v4H9z"/></svg><span><b>As fotos ficam só no seu celular</b>Nada é enviado. Salve antes de fechar a página.</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.500"/><path d="M9.500 12.500v-1.500a2.500 2.500 0 0 1 5 0v1.500M9 12.500h6v4H9z"/></svg><span><b>As fotos ficam só no seu celular</b>Nenhuma foto é enviada. Salve antes de fechar a página.</span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2.500"/><path d="M2 9h20M5.500 6.500h.01M8.500 6.500h.01"/></svg><span><b>Abra no Chrome ou no Safari</b>Se a câmera não abrir no Instagram ou no WhatsApp, toque em ⋮ ou ⋯ e abra no navegador. <button class="link" id="copia">Copiar o link</button></span></li>
   </ul>
 </section>
@@ -202,8 +202,12 @@ a.bt{display:grid;place-items:center;text-decoration:none}
 <div class="toast" id="toast" role="status" hidden></div>
 <div id="papelimp"></div>
 
+<script>window.goatcounter={path:"cabine",title:"Cabine de fotos"}</script>
+<script data-goatcounter="https://jessicaalvespsicopedagoga.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 "use strict";
+/* conta só o toque, sem nome e sem foto */
+function conta(p,t){try{window.goatcounter.count({path:p,title:t,event:true})}catch(e){}}
 /* ===== TEMA: para outra festa, troque só este bloco ===== */
 const TEMA={
   letreiro:"Feliz 2027",
@@ -260,7 +264,7 @@ function falha(e){
   mostra("erro");
 }
 $("abrir").onclick=()=>{audio();abreCam()};
-$("entrar").onclick=$("porta").onclick=async()=>{audio();$("porta").classList.add("abre");await espera(REDUZ?0:520);$("porta").classList.remove("abre");$("capa").hidden=true;$("tirar").hidden=false;scrollTo(0,0);abreCam()};
+$("entrar").onclick=$("porta").onclick=async()=>{audio();conta("cabine-entrou","Cabine: entrou");$("porta").classList.add("abre");await espera(REDUZ?0:520);$("porta").classList.remove("abre");$("capa").hidden=true;$("tirar").hidden=false;scrollTo(0,0);abreCam()};
 $("tit").textContent=TEMA.letreiro;
 $("copia").onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);aviso("Link copiado! Cole no Chrome ou no Safari.")}catch(e){prompt("Copie o link:",u)}};
 /* aberto dentro de outro aplicativo no Android: oferece o Chrome */
@@ -563,8 +567,8 @@ async function entrega(q,modo){
   try{
     await fila;const b=await png(gera(q)),nome=TEMA.arquivo+(q==="tira"?"-tirinha":"-story")+".png",f=new File([b],nome,{type:"image/png"});
     const pode=navigator.canShare&&navigator.canShare({files:[f]});
-    if(pode&&(modo==="comp"||IOS)){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
-    const u=URL.createObjectURL(b),a=el("a",{href:u,download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    if(pode&&(modo==="comp"||IOS)){try{await navigator.share({files:[f]});conta("cabine-levou-tirinha","Cabine: salvou ou compartilhou");return}catch(e){if(e.name==="AbortError")return}}
+    const u=URL.createObjectURL(b),a=el("a",{href:u,download:nome});document.body.append(a);a.click();a.remove();conta("cabine-levou-tirinha","Cabine: salvou ou compartilhou");setTimeout(()=>URL.revokeObjectURL(u),60000);
     aviso(modo==="comp"?"Aqui não dá para compartilhar direto, então salvei a imagem. Ela está nos seus downloads.":"Imagem salva! Procure nos downloads ou na galeria.");
   }catch(e){aviso("Não consegui gerar a imagem. Feche outras abas e tente de novo.")}
 }
